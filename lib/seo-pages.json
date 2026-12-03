@@ -1,0 +1,37 @@
+{
+  "map": {
+    "Home.dc.html": "index.html",
+    "Services.dc.html": "services.html",
+    "Service Sales Management.dc.html": "walmart-sales-management.html",
+    "Service Data Analytics.dc.html": "walmart-data-analytics.html",
+    "Service Deduction Recovery.dc.html": "walmart-deduction-recovery.html",
+    "Service Ecommerce.dc.html": "walmart-ecommerce.html",
+    "Our Team.dc.html": "our-team.html",
+    "Insights.dc.html": "insights.html",
+    "Get Started.dc.html": "get-started.html",
+    "Article Line Review.dc.html": "how-a-walmart-line-review-works.html",
+    "Article Supplier Systems.dc.html": "walmart-supplier-systems-retail-link-scintilla.html",
+    "Article Chargebacks.dc.html": "disputing-walmart-chargebacks.html",
+    "Article Need a Broker.dc.html": "do-you-need-a-broker-to-sell-to-walmart.html",
+    "Article Product Ready.dc.html": "is-your-product-ready-for-walmart.html",
+    "Article OTIF.dc.html": "walmart-otif-explained.html"
+  },
+  "suffix": " | InSIGHT Management Group",
+  "meta": {
+    "index.html": ["Walmart & Sam’s Club Broker in Bentonville", "A Bentonville broker with decades of Walmart merchandising experience. Sales management, data analytics, deduction recovery, and eCommerce support for Walmart and Sam’s Club suppliers."],
+    "services.html": ["Walmart Broker Services", "Walmart and Sam’s Club expertise where you need it — sales management, data analytics, deduction recovery, and eCommerce."],
+    "walmart-sales-management.html": ["Walmart Sales Management & Supplier Representation", "We help suppliers build, manage, and grow their business with Walmart — an extension of your sales team in Northwest Arkansas."],
+    "walmart-data-analytics.html": ["Walmart Supplier Data Analytics — Retail Link, Scintilla & Supplier One", "We turn Walmart sales, inventory, and operational data into a clearer view of your business and where attention is needed."],
+    "walmart-deduction-recovery.html": ["Walmart Deduction Recovery & Chargeback Disputes", "We help Walmart suppliers research deductions, identify disputable chargebacks, and pursue recovery when the documentation supports it."],
+    "walmart-ecommerce.html": ["Walmart.com & Marketplace eCommerce Support", "Item setup, content, Walmart Connect, Marketplace, and fulfillment support for suppliers selling on Walmart.com."],
+    "our-team.html": ["Our Team", "Decades of Walmart experience, backed by a team working on your side of the table. Based in Bentonville, Arkansas."],
+    "insights.html": ["Walmart & Sam’s Club Supplier News and Insights", "Walmart and Sam’s Club supplier news, plus practical guides on line reviews, supplier systems, OTIF, and deductions."],
+    "get-started.html": ["Get Started", "Tell us about your product and your Walmart business. Submissions go directly to our team."],
+    "how-a-walmart-line-review-works.html": ["How a Walmart Line Review Actually Works", "What Walmart merchants evaluate in a line review, how the process runs, and why supplier preparation starts long before the meeting."],
+    "walmart-supplier-systems-retail-link-scintilla.html": ["Navigating Walmart’s Supplier Systems: Retail Link, Scintilla & More", "Retail Link, Scintilla, Supplier One, NOVA, and the rest of Walmart’s supplier systems — what each does and how they connect."],
+    "disputing-walmart-chargebacks.html": ["Disputing a Walmart Chargeback: Where Suppliers Lose Money", "Why Walmart deductions are hard to validate, where suppliers lose disputes, and how to recover money when a chargeback is incorrect."],
+    "do-you-need-a-broker-to-sell-to-walmart.html": ["Do You Need a Broker to Sell to Walmart?", "The honest answer is no — but here is what a good Walmart broker brings, and when the right partner is worth it."],
+    "is-your-product-ready-for-walmart.html": ["Is Your Product Ready for Walmart? Six Questions to Ask", "Six questions every supplier should ask before pursuing a Walmart opportunity — from financial model to packaging, compliance, and post-launch management."],
+    "walmart-otif-explained.html": ["OTIF Explained, and How to Stop Paying for It", "Walmart On Time In Full (OTIF) explained — On Time, Collect Ready, In Full — and how to reduce avoidable OTIF charges."]
+  }
+}

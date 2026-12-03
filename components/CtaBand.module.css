@@ -1,0 +1,36 @@
+.band {
+  padding: 64px var(--pad-x);
+  background: var(--yellow);
+  color: var(--navy);
+}
+
+.heading {
+  font-weight: 700;
+  font-size: 38px;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  margin: 0 0 8px;
+  max-width: 620px;
+}
+
+.text {
+  font-size: 16.5px;
+  color: var(--yellow-ink);
+  margin: 0;
+}
+
+@media (max-width: 820px) {
+  .band {
+    padding-top: 52px;
+    padding-bottom: 52px;
+  }
+  .heading {
+    font-size: 28px;
+  }
+}
+
+@media (max-width: 560px) {
+  .heading {
+    font-size: 24px;
+  }
+}
