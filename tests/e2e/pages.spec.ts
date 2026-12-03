@@ -131,16 +131,45 @@ test.describe("error handling", () => {
 });
 
 test.describe("legacy URL redirects", () => {
+  // Every URL that was indexed on the old WordPress site, taken from its
+  // sitemap. If one of these ever 404s, that ranking is lost.
   const REDIRECTS: Array<[string, string]> = [
-    ["/contact", "/get-started"],
+    // Real pages
+    ["/about-us-experienced-walmart-sams-club-brokers", "/our-team"],
+    ["/services-walmart-broker-and-sales-replenishment", "/services"],
+    ["/news-from-walmart-and-sams-club", "/insights"],
     ["/contact-us", "/get-started"],
+    // Theme demo posts
+    ["/blockchain-in-financial-markets", "/insights"],
+    ["/consulting-is-more-than-giving-advice", "/insights"],
+    ["/financial-services-five-ways-to-start", "/insights"],
+    ["/how-to-break-into-consulting", "/insights"],
+    ["/how-to-builde-a-contruction-plan", "/insights"],
+    ["/optimization-of-websites", "/insights"],
+    ["/startup-facebook-marketing", "/insights"],
+    ["/winning-the-race-for-digital-commerce", "/insights"],
+    // Category archives
+    ["/category/construction", "/insights"],
+    ["/category/consulting", "/insights"],
+    ["/category/financial", "/insights"],
+    ["/category/websites", "/insights"],
+    ["/category/anything-else", "/insights"],
+    // Generic WordPress safety nets
+    ["/contact", "/get-started"],
     ["/about", "/our-team"],
     ["/team", "/our-team"],
     ["/blog", "/insights"],
     ["/blog/an-old-post", "/insights"],
+    ["/feed", "/insights"],
     ["/index.html", "/"],
     ["/services.html", "/services"],
   ];
+
+  // WordPress emitted these with a trailing slash; both forms must land.
+  test("old URLs work with their original trailing slash", async ({ page }) => {
+    await page.goto("/about-us-experienced-walmart-sams-club-brokers/");
+    expect(new URL(page.url()).pathname).toBe("/our-team");
+  });
 
   for (const [from, to] of REDIRECTS) {
     test(`${from} → ${to}`, async ({ page }) => {
