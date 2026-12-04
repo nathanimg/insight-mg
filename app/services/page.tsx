@@ -30,7 +30,7 @@ export default function ServicesPage() {
             <Link
               key={s.slug}
               href={s.path}
-              className={`${styles.row} ${s.overview.featured ? styles.rowFeatured : ""}`}
+              className={styles.row}
             >
               <ServiceIcon name={s.icon} size={38} className={styles.rowIcon} />
               <div>

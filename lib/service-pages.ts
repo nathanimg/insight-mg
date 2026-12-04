@@ -56,8 +56,6 @@ export type ServicePage = {
     description: string;
     /** The "For suppliers who…" line. */
     audience: string;
-    /** Yellow left border on the row (Deduction Recovery). */
-    featured?: boolean;
   };
   /** Main body, left column. */
   body: { heading: string; paragraphs: string[]; activities: Activity[] };
@@ -267,7 +265,6 @@ export const SERVICE_PAGES: ServicePage[] = [
     overview: {
       description: "Audit deductions, validate chargebacks, dispute inaccuracies, and recover lost revenue.",
       audience: "For suppliers dealing with recurring, unclear, or potentially invalid deductions.",
-      featured: true,
     },
     body: {
       heading: "What we actually do",

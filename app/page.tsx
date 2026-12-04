@@ -99,7 +99,7 @@ export default function HomePage() {
 
         <div className={`grid4 hairlineGrid ${styles.serviceGrid}`}>
           {SERVICES.map((s) => (
-            <Link key={s.slug} href={s.path} className={`${styles.serviceCard} ${s.icon === "deductions" ? styles.serviceCardFeatured : ""}`}>
+            <Link key={s.slug} href={s.path} className={styles.serviceCard}>
               <ServiceIcon name={s.icon} size={34} className={styles.serviceIcon} />
               <h3 className={`h3 ${styles.serviceTitle}`}>{s.name}</h3>
               <p className={styles.serviceBlurb}>{s.cardBlurb}</p>

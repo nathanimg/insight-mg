@@ -122,18 +122,36 @@
   padding: 34px;
   display: block;
   color: var(--navy);
+  position: relative;
+}
+
+/* The yellow rule is the hover affordance for these cards. It is drawn as an
+   overlay rather than a border so showing it cannot shift the card's content
+   down by its own thickness. */
+.serviceCard::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--yellow);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.serviceCard:hover::before,
+.serviceCard:focus-visible::before {
+  opacity: 1;
 }
 
 .serviceCard:hover {
   color: var(--navy);
 }
 
-.serviceCard:hover .serviceTitle {
+.serviceCard:hover .serviceTitle,
+.serviceCard:focus-visible .serviceTitle {
   color: var(--blue);
-}
-
-.serviceCardFeatured {
-  border-top: 3px solid var(--yellow);
 }
 
 .serviceIcon {
