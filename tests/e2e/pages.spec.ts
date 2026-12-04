@@ -116,9 +116,14 @@ test.describe("sitemap and robots", () => {
     expect(locs.sort()).toEqual([...ROUTES].sort());
   });
 
-  test("robots.txt points at the sitemap", async ({ request }) => {
-    const body = await (await request.get("/robots.txt")).text();
-    expect(body.toLowerCase()).toContain("sitemap");
+  // This suite builds with NEXT_PUBLIC_SITE_URL pointed at 127.0.0.1, which is
+  // exactly the shape of a staging deployment — so the real build must come out
+  // non-indexable. The indexable branch is covered in tests/unit/robots.test.ts,
+  // which can vary the environment per case.
+  test("robots.txt keeps a non-production build out of the index", async ({ request }) => {
+    const body = (await (await request.get("/robots.txt")).text()).toLowerCase();
+    expect(body).toContain("disallow: /");
+    expect(body).not.toContain("sitemap");
   });
 });
 
