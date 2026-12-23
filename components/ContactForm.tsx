@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type ChangeEvent, type FormEvent } from "react";
-import { SITE } from "@/lib/site";
+import { SITE, WEB3FORMS_ACCESS_KEY } from "@/lib/site";
 import styles from "./ContactForm.module.css";
 
 /** "Where are you today?" — single-select cards (client copy, final). */
@@ -50,6 +50,29 @@ const EMPTY: Values = {
 const FIELD_ORDER: Field[] = ["name", "company", "email", "phone", "stage", "category", "retailer", "services", "about"];
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const WEB3FORMS_ENDPOINT = "https://api.web3forms.com/submit";
+
+/** The email Web3Forms sends: readable field names, in the same order as the form. */
+function toPayload(v: Values) {
+  const company = v.company.trim();
+  return {
+    access_key: WEB3FORMS_ACCESS_KEY,
+    // Subject line lets IMG sort leads at a glance: company + "Where are you today?" answer.
+    subject: `New lead: ${company} — ${v.stage}`,
+    from_name: SITE.name,
+    replyto: v.email.trim(),
+    "Name": v.name.trim(),
+    "Company": company,
+    "Email": v.email.trim(),
+    "Phone": v.phone.trim() || "—",
+    "Where are you today?": v.stage,
+    "Product category": v.category.trim() || "—",
+    "Which retailer?": v.retailer.trim() || "—",
+    "Services interested in": v.services.length > 0 ? v.services.join(", ") : "—",
+    "Tell us about your product": v.about.trim(),
+  };
+}
 
 function validate(v: Values): Errors {
   const errors: Errors = {};
@@ -117,27 +140,23 @@ export default function ContactForm() {
       return;
     }
 
+    // Honeypot: real people never see this field. Pretend it worked so bots learn nothing.
+    if (values.website.trim() !== "") {
+      setStatus("success");
+      return;
+    }
+
     setStatus("sending");
     try {
-      const res = await fetch("/api/contact", {
+      // Posted straight from the browser: Web3Forms rejects server-side calls on
+      // its free plan (403), so this must not be proxied through a route handler.
+      const res = await fetch(WEB3FORMS_ENDPOINT, {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify(values),
+        body: JSON.stringify(toPayload(values)),
       });
-      const data = (await res.json().catch(() => null)) as { ok?: boolean; fields?: Errors } | null;
-
-      if (res.ok && data?.ok) {
-        setStatus("success");
-        return;
-      }
-      // Server-side validation disagreed: show its field errors inline, keep the form filled.
-      if (data?.fields && Object.keys(data.fields).length > 0) {
-        setErrors(data.fields);
-        setStatus("idle");
-        focusFirstInvalid(data.fields);
-        return;
-      }
-      setStatus("error");
+      const data = (await res.json().catch(() => null)) as { success?: boolean } | null;
+      setStatus(res.ok && data?.success ? "success" : "error");
     } catch {
       setStatus("error");
     }

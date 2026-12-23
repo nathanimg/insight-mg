@@ -15,7 +15,7 @@ in **Next.js 16 (App Router) + TypeScript + CSS Modules**, built from the client
 
 ```bash
 npm install
-cp .env.example .env.local   # fill in WEB3FORMS_ACCESS_KEY
+cp .env.example .env.local
 npm run dev                  # http://localhost:3000
 npm run build && npm start   # production build
 ```
@@ -33,7 +33,6 @@ app/
   insights/             /insights — news feeds (ISR, 1h) + article grid
   our-team/             /our-team
   get-started/          /get-started (lead form)
-  api/contact/route.ts  Form handler → Web3Forms
   sitemap.ts robots.ts  Generated sitemap.xml / robots.txt
   opengraph-image.tsx   Generated default social image
   globals.css           Design tokens + shared utilities (see handoff README for the token table)
@@ -77,9 +76,9 @@ mobile by design.
 
 | Variable | Where | Purpose |
 |---|---|---|
-| `WEB3FORMS_ACCESS_KEY` | Vercel → Project → Settings → Environment Variables | Form delivery. Get a free key at web3forms.com using **info@insight-mg.com** (the client must click the confirmation email). Server-only; never exposed to the browser. |
-| `NEXT_PUBLIC_SITE_URL` | same | `https://insight-mg.com` in production. Drives canonicals, sitemap, JSON-LD URLs. |
+| `NEXT_PUBLIC_SITE_URL` | Netlify → Project configuration → Environment variables | `https://insight-mg.com` in production. Drives canonicals, sitemap, JSON-LD URLs. |
 | `GOOGLE_SITE_VERIFICATION` | same (optional) | Search Console "HTML tag" verification token. |
+| `NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY` | same (optional) | Overrides the Web3Forms key in `lib/site.ts`. The form posts from the browser straight to Web3Forms, which rejects server-side calls on its free plan, so the key is public by design. It delivers to **info@insight-mg.com**. |
 
 ## Adding a new Insights article
 
@@ -144,7 +143,7 @@ Next.js ISR and route handlers).
 
 - [ ] Real assets in `public/assets/` (the repo ships with clearly labelled placeholders if you see hatched grey blocks)
 - [ ] `redirects.ts` completed from the old site's `sitemap.xml` / Search Console — **required**
-- [ ] `WEB3FORMS_ACCESS_KEY` set and a test submission received at info@insight-mg.com
+- [ ] A test submission from the Get Started form received at info@insight-mg.com
 - [ ] `NEXT_PUBLIC_SITE_URL=https://insight-mg.com` in Production
 - [ ] DNS switched at Bluehost; `https://insight-mg.com` and `https://www.insight-mg.com` both resolve
 - [ ] Google Search Console: add property, verify (DNS TXT at Bluehost or `GOOGLE_SITE_VERIFICATION`), submit `https://insight-mg.com/sitemap.xml`

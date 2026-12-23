@@ -2,11 +2,11 @@ import { expect, test, type Page } from "@playwright/test";
 
 /**
  * The lead form is the site's one conversion path, so these cover the whole
- * journey: client validation, the server's field errors, the honeypot, the
- * transport failure case and the success state.
+ * journey: client validation, the honeypot, the failure cases and the
+ * success state.
  *
- * /api/contact is stubbed throughout — a real submission would post to
- * Web3Forms and email the client.
+ * The form posts straight from the browser to Web3Forms, which is stubbed
+ * throughout — a real submission would email the client.
  */
 
 /**
@@ -15,6 +15,10 @@ import { expect, test, type Page } from "@playwright/test";
  * label. Both are scoped to their own fieldset — "Deduction Recovery" also
  * appears in the nav dropdown and the footer.
  */
+const WEB3FORMS = "https://api.web3forms.com/submit";
+const CORS = { "access-control-allow-origin": "*" };
+const OK = { status: 200, contentType: "application/json", headers: CORS, body: JSON.stringify({ success: true }) };
+
 function fieldset(page: Page, legend: RegExp) {
   return page.locator("fieldset").filter({ has: page.locator("legend").filter({ hasText: legend }) });
 }
@@ -41,9 +45,9 @@ test.beforeEach(async ({ page }) => {
 
 test("submits successfully and shows the confirmation", async ({ page }) => {
   let posted: Record<string, unknown> | null = null;
-  await page.route("**/api/contact", async (route) => {
+  await page.route(WEB3FORMS, async (route) => {
     posted = JSON.parse(route.request().postData() ?? "{}");
-    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true }) });
+    await route.fulfill(OK);
   });
 
   await fillRequired(page);
@@ -54,19 +58,22 @@ test("submits successfully and shows the confirmation", async ({ page }) => {
   await expect(page.getByRole("button", { name: /send enquiry/i })).toHaveCount(0);
 
   expect(posted).toMatchObject({
-    name: "Dana Reyes",
-    company: "Northwind Foods",
-    email: "dana@northwindfoods.com",
-    stage: "Already a supplier",
+    subject: "New lead: Northwind Foods — Already a supplier",
+    replyto: "dana@northwindfoods.com",
+    "Name": "Dana Reyes",
+    "Company": "Northwind Foods",
+    "Email": "dana@northwindfoods.com",
+    "Where are you today?": "Already a supplier",
+    "Services interested in": "Deduction Recovery",
   });
-  expect((posted as unknown as { services: string[] }).services).toContain("Deduction Recovery");
+  expect((posted as unknown as { access_key: string }).access_key).toBeTruthy();
 });
 
 test("blocks submission and reports every missing required field", async ({ page }) => {
   let called = false;
-  await page.route("**/api/contact", async (route) => {
+  await page.route(WEB3FORMS, async (route) => {
     called = true;
-    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true }) });
+    await route.fulfill(OK);
   });
 
   await page.getByRole("button", { name: /send enquiry/i }).click();
@@ -99,25 +106,8 @@ test("moves focus to the first invalid field", async ({ page }) => {
   await expect(page.getByLabel("YOUR NAME *")).toBeFocused();
 });
 
-test("surfaces field errors returned by the server", async ({ page }) => {
-  await page.route("**/api/contact", (route) =>
-    route.fulfill({
-      status: 400,
-      contentType: "application/json",
-      body: JSON.stringify({ ok: false, error: "Please check the highlighted fields.", fields: { email: "That domain looks wrong." } }),
-    }),
-  );
-
-  await fillRequired(page);
-  await page.getByRole("button", { name: /send enquiry/i }).click();
-
-  await expect(page.getByText("That domain looks wrong.")).toBeVisible();
-  // The form stays filled so nothing has to be retyped.
-  await expect(page.getByLabel("COMPANY *")).toHaveValue("Northwind Foods");
-});
-
 test("shows a failure message when the backend is unreachable", async ({ page }) => {
-  await page.route("**/api/contact", (route) => route.abort("failed"));
+  await page.route(WEB3FORMS, (route) => route.abort("failed"));
 
   await fillRequired(page);
   await page.getByRole("button", { name: /send enquiry/i }).click();
@@ -127,15 +117,35 @@ test("shows a failure message when the backend is unreachable", async ({ page })
   await expect(page.getByLabel("YOUR NAME *")).toHaveValue("Dana Reyes");
 });
 
-test("shows a failure message when the form backend is not configured", async ({ page }) => {
-  // What a visitor hits if WEB3FORMS_ACCESS_KEY is missing in production.
-  await page.route("**/api/contact", (route) =>
-    route.fulfill({ status: 500, contentType: "application/json", body: JSON.stringify({ ok: false, error: "Form backend not configured" }) }),
+test("shows a failure message when Web3Forms rejects the submission", async ({ page }) => {
+  await page.route(WEB3FORMS, (route) =>
+    route.fulfill({
+      status: 403,
+      contentType: "application/json",
+      headers: CORS,
+      body: JSON.stringify({ success: false, message: "This method is not allowed" }),
+    }),
   );
 
   await fillRequired(page);
   await page.getByRole("button", { name: /send enquiry/i }).click();
   await expect(page.locator("form").getByRole("alert")).toBeVisible();
+  await expect(page.getByLabel("COMPANY *")).toHaveValue("Northwind Foods");
+});
+
+test("a filled honeypot shows success without sending anything", async ({ page }) => {
+  let called = false;
+  await page.route(WEB3FORMS, async (route) => {
+    called = true;
+    await route.fulfill(OK);
+  });
+
+  await fillRequired(page);
+  await page.locator('input[name="website"]').fill("https://spam.example", { force: true });
+  await page.getByRole("button", { name: /send enquiry/i }).click();
+
+  await expect(page.getByRole("status")).toBeVisible();
+  expect(called, "bots must not reach Web3Forms").toBe(false);
 });
 
 test("keeps the honeypot hidden from sighted users and empty by default", async ({ page }) => {
@@ -146,9 +156,9 @@ test("keeps the honeypot hidden from sighted users and empty by default", async 
 });
 
 test("disables the button while the request is in flight", async ({ page }) => {
-  await page.route("**/api/contact", async (route) => {
+  await page.route(WEB3FORMS, async (route) => {
     await new Promise((r) => setTimeout(r, 600));
-    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true }) });
+    await route.fulfill(OK);
   });
 
   await fillRequired(page);
@@ -160,10 +170,10 @@ test("disables the button while the request is in flight", async ({ page }) => {
 });
 
 test("allows selecting multiple services and deselecting one", async ({ page }) => {
-  let posted: { services?: string[] } = {};
-  await page.route("**/api/contact", async (route) => {
+  let posted: Record<string, string> = {};
+  await page.route(WEB3FORMS, async (route) => {
     posted = JSON.parse(route.request().postData() ?? "{}");
-    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true }) });
+    await route.fulfill(OK);
   });
 
   await fillRequired(page);
@@ -173,5 +183,5 @@ test("allows selecting multiple services and deselecting one", async ({ page }) 
   await page.getByRole("button", { name: /send enquiry/i }).click();
 
   await expect(page.getByRole("status")).toBeVisible();
-  expect(posted.services).toEqual(["eCommerce"]);
+  expect(posted["Services interested in"]).toBe("eCommerce");
 });

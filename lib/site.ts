@@ -4,6 +4,14 @@
  */
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://insight-mg.com").replace(/\/$/, "");
 
+/**
+ * Web3Forms access key for the Get Started form (delivers to info@insight-mg.com).
+ * Public by design: Web3Forms only accepts submissions from the browser, so the
+ * key ships in the page either way. Override with NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY.
+ */
+export const WEB3FORMS_ACCESS_KEY =
+  process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY || "a99cecf8-b687-47ea-b3c4-659e57b9d636";
+
 export const SITE = {
   name: "InSIGHT Management Group",
   legalName: "InSIGHT Management Group LLC",

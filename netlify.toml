@@ -1,9 +1,8 @@
 # Netlify build configuration.
 #
 # Netlify detects Next.js and installs its Next.js Runtime automatically, which
-# is what keeps the server-side pieces working: the /api/contact route handler
-# and hourly ISR on /insights. Both are lost in a static export, so this site
-# must NOT be built with `output: "export"`.
+# is what keeps hourly ISR on /insights working. That is lost in a static
+# export, so this site must NOT be built with `output: "export"`.
 #
 # The runtime also applies the `redirects` and `headers` declared in
 # next.config.ts, so the 301 map in redirects.ts needs no duplication here.
@@ -16,10 +15,8 @@
   # Matches the version the suite and production build are verified against.
   NODE_VERSION = "24"
 
-# Environment variables are set per-context in the Netlify UI, not here, so the
-# Web3Forms key never lands in git:
+# Environment variables are set per-context in the Netlify UI, not here:
 #
-#   WEB3FORMS_ACCESS_KEY   server-only; the Get Started form 500s until it is set
 #   NEXT_PUBLIC_SITE_URL   canonical tags, OG URLs, sitemap, JSON-LD
 #   GOOGLE_SITE_VERIFICATION  optional; renders the Search Console meta tag
 #
